@@ -7,9 +7,20 @@ import os  # 🔥 雲端部署新增
 
 app = Flask(__name__)
 
-# 🔥 雲端 Redis 連線（自動偵測環境變數）
+# 🔥 雲端 / 本地 Redis 連線（自動偵測環境變數）
+import os
+import redis
+
+# 優先使用環境變數 REDIS_URL（例如 Render 上設定的 Upstash rediss:// URL）
+# 若沒有設定，才退回本地 redis://localhost:6380
 REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6380')
-r = redis.from_url(REDIS_URL, decode_responses=True)
+
+# 如果是 Upstash 這類雲端 TLS 服務，建議在環境變數裡使用 rediss:// 開頭
+# 例如：rediss://default:password@infinite-porpoise-9331.upstash.io:6379
+r = redis.from_url(
+    REDIS_URL,
+    decode_responses=True
+)
 
 # 🔥 全域事件緩存（簡單可靠）
 recent_events = deque(maxlen=10)
@@ -436,3 +447,4 @@ if __name__ == '__main__':
     print(f"👨‍💼 管理: http://localhost:{port}/admin")
     print(f"🔥 Redis: {REDIS_URL}")
     app.run(host='0.0.0.0', port=port, debug=False)
+
